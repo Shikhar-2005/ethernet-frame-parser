@@ -36,7 +36,9 @@ module ethernet_parser (
         end else if (valid_in) begin
             state <= next_state;
             if (state != next_state) begin
-                byte_count <= 1; // Reset counter on state change, but account for current byte
+                // The byte that ends one state is already counted for PREAMBLE,
+                // but HEADER starts with the next byte, so it counts from 0.
+                byte_count <= (next_state == HEADER) ? 11'd0 : 11'd1;
             end else begin
                 byte_count <= byte_count + 1;
             end
